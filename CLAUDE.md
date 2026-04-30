@@ -1,24 +1,13 @@
-# CLAUDE.md
+## Agent skills
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+### Issue tracker
 
-## Commands
+Issues live in GitHub Issues (`leemhenson/moles-in-holes`). See `docs/agents/issue-tracker.md`.
 
-```bash
-npm run dev       # Start dev server with HMR
-npm run build     # Type-check (tsc -b) then bundle
-npm run lint      # Run ESLint
-npm run preview   # Serve the production build locally
-```
+### Triage labels
 
-No test framework is installed yet.
+Default label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
 
-## Architecture
+### Domain docs
 
-React 19 + TypeScript + Vite 8 SPA. Entry: `index.html` → `src/main.tsx` → `<App>`.
-
-**React Compiler is enabled** via `@rolldown/plugin-babel` with `reactCompilerPreset()`. Do not add manual `useMemo`/`useCallback` — the compiler handles memoization automatically.
-
-**`erasableSyntaxOnly: true`** is set in `tsconfig.app.json` — `const enum`, runtime namespaces, and other TypeScript constructs that require emit-time transformation are disallowed.
-
-The global CSS custom properties (light/dark theme tokens) live in `src/index.css`. SVG icons are in `public/icons.svg` as a sprite.
+Single-context repo — `CONTEXT.md` + `docs/adr/` at the root. See `docs/agents/domain.md`.
