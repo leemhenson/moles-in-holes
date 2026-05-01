@@ -1,14 +1,15 @@
 import { render, screen, cleanup } from '@testing-library/react'
 import { describe, it, expect, vi, afterEach } from 'vitest'
+import type { ReactNode } from 'react'
 
 vi.mock('@react-three/fiber', () => ({
-  Canvas: ({ children }: { children: React.ReactNode }) => (
+  Canvas: ({ children }: { children: ReactNode }) => (
     <div data-testid="r3f-canvas">{children}</div>
   ),
 }))
 
 vi.mock('@react-three/rapier', () => ({
-  Physics: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  Physics: ({ children }: { children: ReactNode }) => <>{children}</>,
 }))
 
 import App from './App.tsx'
@@ -30,6 +31,6 @@ describe('App', () => {
     render(<App />)
     const overlay = screen.getByTestId('ui-overlay')
     expect(overlay).toBeInTheDocument()
-    expect(overlay.className).toContain('absolute')
+    expect(overlay).toHaveClass('absolute')
   })
 })
