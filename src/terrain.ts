@@ -56,6 +56,10 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t
 }
 
+function distXZ(x1: number, z1: number, x2: number, z2: number): number {
+  return Math.sqrt((x1 - x2) ** 2 + (z1 - z2) ** 2)
+}
+
 function generateFairwayPath(rng: () => number, par: 3 | 4 | 5): Vector3[] {
   const config = PAR_CONFIG[par]
   const distance = config.minDist + rng() * (config.maxDist - config.minDist)
@@ -147,11 +151,11 @@ function distanceToSegment(
   const dx = bx - ax
   const dz = bz - az
   const lenSq = dx * dx + dz * dz
-  if (lenSq === 0) return Math.sqrt((px - ax) ** 2 + (pz - az) ** 2)
+  if (lenSq === 0) return distXZ(px, pz, ax, az)
   const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq))
   const projX = ax + t * dx
   const projZ = az + t * dz
-  return Math.sqrt((px - projX) ** 2 + (pz - projZ) ** 2)
+  return distXZ(px, pz, projX, projZ)
 }
 
 function distanceToPolyline(px: number, pz: number, points: Vector3[]): number {
@@ -233,9 +237,7 @@ function generateHeightmap(
         h *= 0.1 + t * 0.9
       }
 
-      const distToPin = Math.sqrt(
-        (worldX - pinPos.x) ** 2 + (worldZ - pinPos.z) ** 2,
-      )
+      const distToPin = distXZ(worldX, worldZ, pinPos.x, pinPos.z)
       if (distToPin < GREEN_RADIUS) {
         h *= 0.05
       }
@@ -258,7 +260,7 @@ function generateHeightmap(
       for (let gx = 0; gx < GRID_SIZE; gx++) {
         const worldX = gx * CELL_SIZE - HALF_EXTENT
         const worldZ = gz * CELL_SIZE - HALF_EXTENT
-        const d = Math.sqrt((worldX - hx) ** 2 + (worldZ - hz) ** 2)
+        const d = distXZ(worldX, worldZ, hx, hz)
         if (d < radius) {
           const falloff = 1 - d / radius
           heights[gz][gx] -= 8 * falloff * falloff
@@ -335,9 +337,7 @@ function assignZones(
   }
 
   return faceCenters.map((center) => {
-    const distToPin = Math.sqrt(
-      (center.x - pin.x) ** 2 + (center.z - pin.z) ** 2,
-    )
+    const distToPin = distXZ(center.x, center.z, pin.x, pin.z)
     if (distToPin < GREEN_RADIUS) return 'green'
 
     const distToFairway = distanceToPolyline(center.x, center.z, fairwayPath)
@@ -346,9 +346,7 @@ function assignZones(
     if (center.y < WATER_LEVEL) return 'water'
 
     for (const bunker of bunkers) {
-      const d = Math.sqrt(
-        (center.x - bunker.x) ** 2 + (center.z - bunker.z) ** 2,
-      )
+      const d = distXZ(center.x, center.z, bunker.x, bunker.z)
       if (d < bunker.radius) return 'sand'
     }
 
@@ -366,8 +364,7 @@ function placeObstacles(
   const numObstacles = 10 + Math.floor(rng() * 15)
 
   for (let i = 0; i < numObstacles; i++) {
-    let attempts = 0
-    while (attempts < 30) {
+    for (let attempts = 0; attempts < 30; attempts++) {
       const idx = Math.floor(rng() * faceCenters.length)
       if (zoneMap[idx] === 'rough') {
         const center = faceCenters[idx]
@@ -381,7 +378,6 @@ function placeObstacles(
           break
         }
       }
-      attempts++
     }
   }
 
