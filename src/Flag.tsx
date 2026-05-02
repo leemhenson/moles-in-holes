@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { DoubleSide, Vector3 } from 'three'
 
 interface FlagProps {
   position: Vector3
@@ -19,7 +19,7 @@ export function Flag({ position }: FlagProps) {
 
       <mesh position={[FLAG_WIDTH / 2, POLE_HEIGHT - FLAG_HEIGHT / 2, 0]}>
         <planeGeometry args={[FLAG_WIDTH, FLAG_HEIGHT]} />
-        <meshLambertMaterial color="#ff2222" side={2} />
+        <meshLambertMaterial color="#ff2222" side={DoubleSide} />
       </mesh>
     </group>
   )
