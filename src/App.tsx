@@ -1,5 +1,16 @@
+import { useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
+import { encodeSeed, randomSeedParams, type SeedParams } from './seed.ts'
+import { readSeedFromUrl, writeSeedToUrl } from './url-seed.ts'
+
+function initSeed(): SeedParams {
+  const fromUrl = readSeedFromUrl()
+  if (fromUrl) return fromUrl
+  const params = randomSeedParams()
+  writeSeedToUrl(params)
+  return params
+}
 
 function Scene() {
   return (
@@ -15,6 +26,14 @@ function Scene() {
 }
 
 function App() {
+  const [seedParams, setSeedParams] = useState(initSeed)
+
+  function handleNewHole() {
+    const params = randomSeedParams()
+    writeSeedToUrl(params)
+    setSeedParams(params)
+  }
+
   return (
     <div data-testid="game-canvas" className="relative w-full h-full">
       <Canvas camera={{ position: [0, 5, 10], fov: 60 }}>
@@ -27,6 +46,16 @@ function App() {
         <h1 className="text-white text-2xl font-bold drop-shadow-lg">
           Moles in Holes
         </h1>
+        <p data-testid="seed-display" className="text-white text-sm font-mono mt-2 drop-shadow-lg">
+          Seed: {encodeSeed(seedParams)} (Par {seedParams.par})
+        </p>
+        <button
+          data-testid="new-hole-button"
+          className="pointer-events-auto mt-2 px-3 py-1 bg-white/80 text-black text-sm font-semibold rounded hover:bg-white transition-colors"
+          onClick={handleNewHole}
+        >
+          New Hole
+        </button>
       </div>
     </div>
   )
