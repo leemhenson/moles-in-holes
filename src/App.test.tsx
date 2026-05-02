@@ -12,6 +12,19 @@ vi.mock('@react-three/drei', () => ({
   OrbitControls: () => null,
 }))
 
+vi.mock('@react-three/rapier', () => ({
+  Physics: ({ children }: { children: ReactNode }) => (
+    <div data-testid="physics">{children}</div>
+  ),
+  RigidBody: ({ children }: { children: ReactNode }) => (
+    <div data-testid="rigid-body">{children}</div>
+  ),
+  BallCollider: () => <div data-testid="ball-collider" />,
+  MeshCollider: ({ children }: { children: ReactNode }) => (
+    <div data-testid="mesh-collider">{children}</div>
+  ),
+}))
+
 import App from './App.tsx'
 import { encodeSeed } from './seed.ts'
 
@@ -57,6 +70,16 @@ describe('App', () => {
     render(<App />)
     const url = new URL(window.location.href)
     expect(url.searchParams.get('seed')).toBeTruthy()
+  })
+
+  it('renders Physics wrapper in the scene', () => {
+    render(<App />)
+    expect(screen.getByTestId('physics')).toBeInTheDocument()
+  })
+
+  it('renders a ball collider (golf ball)', () => {
+    render(<App />)
+    expect(screen.getByTestId('ball-collider')).toBeInTheDocument()
   })
 
   it('updates URL when New Hole is clicked', () => {

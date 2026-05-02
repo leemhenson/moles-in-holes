@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import { Physics } from '@react-three/rapier'
 import { encodeSeed, randomSeedParams, type SeedParams } from './seed.ts'
 import { readSeedFromUrl, writeSeedToUrl } from './url-seed.ts'
 import { generateHole, type HoleData } from './terrain.ts'
 import { Terrain } from './Terrain.tsx'
 import { Flag } from './Flag.tsx'
+import { Ball } from './Ball.tsx'
 
 function initSeed(): SeedParams {
   const fromUrl = readSeedFromUrl()
@@ -27,7 +29,10 @@ function Scene({ holeData }: { holeData: HoleData }) {
     <>
       <ambientLight intensity={0.6} />
       <directionalLight position={[50, 80, 50]} intensity={1.2} />
-      <Terrain holeData={holeData} />
+      <Physics colliders={false}>
+        <Terrain holeData={holeData} />
+        <Ball tee={holeData.tee} />
+      </Physics>
       <Flag position={holeData.pin} />
       <OrbitControls
         target={[midX, 0, midZ]}
