@@ -40,6 +40,10 @@ ENV PATH="/home/agent/.local/bin:$PATH"
 # read the auth config. Make them world-accessible.
 RUN chmod -R 777 /home/agent/.claude && chmod 666 /home/agent/.claude.json
 
+# Same issue applies to the npm cache - pre-create and make world-writable
+# so the runtime UID (host user, not agent/1000) can write to it.
+RUN mkdir -p /home/agent/.npm && chmod -R 777 /home/agent/.npm
+
 WORKDIR /home/agent
 
 # In worktree sandbox mode, Sandcastle bind-mounts the git worktree at /home/agent/workspace
