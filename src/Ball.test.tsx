@@ -29,6 +29,7 @@ import { Ball, BALL_RADIUS, BALL_SPAWN_HEIGHT } from './Ball.tsx'
 
 describe('Ball', () => {
   afterEach(cleanup)
+
   it('renders a dynamic rigid body with CCD enabled', () => {
     render(<Ball tee={new Vector3(10, 2, -30)} />)
     const rigidBody = screen.getByTestId('ball-rigid-body')
