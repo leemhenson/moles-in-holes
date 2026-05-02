@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Physics } from '@react-three/rapier'
+import { OrbitControls } from '@react-three/drei'
 import { encodeSeed, randomSeedParams, type SeedParams } from './seed.ts'
 import { readSeedFromUrl, writeSeedToUrl } from './url-seed.ts'
+import { generateHole, type HoleData } from './terrain.ts'
+import { Terrain } from './Terrain.tsx'
+import { Flag } from './Flag.tsx'
 
 function initSeed(): SeedParams {
   const fromUrl = readSeedFromUrl()
@@ -12,32 +15,49 @@ function initSeed(): SeedParams {
   return params
 }
 
-function Scene() {
+function generateFromSeed(params: SeedParams): HoleData {
+  return generateHole(params.seed, params.par)
+}
+
+function Scene({ holeData }: { holeData: HoleData }) {
+  const midX = (holeData.tee.x + holeData.pin.x) / 2
+  const midZ = (holeData.tee.z + holeData.pin.z) / 2
+
   return (
-    <Physics>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[5, 10, 5]} intensity={1} />
-      <mesh position={[0, -0.5, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[10, 10]} />
-        <meshStandardMaterial color="#4ade80" flatShading />
-      </mesh>
-    </Physics>
+    <>
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[50, 80, 50]} intensity={1.2} />
+      <Terrain holeData={holeData} />
+      <Flag position={holeData.pin} />
+      <OrbitControls
+        target={[midX, 0, midZ]}
+        maxPolarAngle={Math.PI / 2.2}
+        minDistance={20}
+        maxDistance={300}
+      />
+    </>
   )
 }
 
 function App() {
   const [seedParams, setSeedParams] = useState(initSeed)
+  const [holeData, setHoleData] = useState(() => generateFromSeed(seedParams))
 
   function handleNewHole() {
     const params = randomSeedParams()
     writeSeedToUrl(params)
     setSeedParams(params)
+    setHoleData(generateFromSeed(params))
   }
+
+  const camX = holeData.tee.x
+  const camY = 60
+  const camZ = holeData.tee.z - 40
 
   return (
     <div data-testid="game-canvas" className="relative w-full h-full">
-      <Canvas camera={{ position: [0, 5, 10], fov: 60 }}>
-        <Scene />
+      <Canvas camera={{ position: [camX, camY, camZ], fov: 50 }}>
+        <Scene holeData={holeData} />
       </Canvas>
       <div
         data-testid="ui-overlay"

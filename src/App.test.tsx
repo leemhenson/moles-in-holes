@@ -8,8 +8,8 @@ vi.mock('@react-three/fiber', () => ({
   ),
 }))
 
-vi.mock('@react-three/rapier', () => ({
-  Physics: ({ children }: { children: ReactNode }) => <>{children}</>,
+vi.mock('@react-three/drei', () => ({
+  OrbitControls: () => null,
 }))
 
 import App from './App.tsx'
