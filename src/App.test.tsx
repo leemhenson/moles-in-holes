@@ -15,13 +15,13 @@ vi.mock('@react-three/rapier', () => ({
 import App from './App.tsx'
 import { encodeSeed } from './seed.ts'
 
-beforeEach(() => {
-  window.history.replaceState({}, '', '/')
-})
-
-afterEach(cleanup)
-
 describe('App', () => {
+  beforeEach(() => {
+    window.history.replaceState({}, '', '/')
+  })
+
+  afterEach(cleanup)
+
   it('renders the game canvas', () => {
     render(<App />)
     expect(screen.getByTestId('game-canvas')).toBeInTheDocument()

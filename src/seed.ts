@@ -4,6 +4,7 @@ export interface SeedParams {
 }
 
 const PAR_OFFSET = 3
+const PAR_VALUES = [3, 4, 5] as const
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = ''
@@ -35,8 +36,6 @@ export function decodeSeed(encoded: string): SeedParams {
   const seed = view.getUint32(1) >>> 0
   return { par, seed }
 }
-
-const PAR_VALUES = [3, 4, 5] as const
 
 export function randomSeedParams(): SeedParams {
   const par = PAR_VALUES[Math.floor(Math.random() * PAR_VALUES.length)]
