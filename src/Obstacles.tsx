@@ -27,16 +27,14 @@ function Tree({ position }: ObstacleProps) {
         restitution={OBSTACLE_RESTITUTION}
         friction={OBSTACLE_FRICTION}
       />
-      <group>
-        <mesh position={[0, TREE_TRUNK_HEIGHT / 2, 0]}>
-          <cylinderGeometry args={[TREE_TRUNK_RADIUS, TREE_TRUNK_RADIUS, TREE_TRUNK_HEIGHT, 6]} />
-          <meshLambertMaterial color="#8B4513" flatShading />
-        </mesh>
-        <mesh position={[0, TREE_TRUNK_HEIGHT + TREE_CANOPY_HEIGHT / 2, 0]}>
-          <coneGeometry args={[TREE_CANOPY_RADIUS, TREE_CANOPY_HEIGHT, 6]} />
-          <meshLambertMaterial color="#228B22" flatShading />
-        </mesh>
-      </group>
+      <mesh position={[0, TREE_TRUNK_HEIGHT / 2, 0]}>
+        <cylinderGeometry args={[TREE_TRUNK_RADIUS, TREE_TRUNK_RADIUS, TREE_TRUNK_HEIGHT, 6]} />
+        <meshLambertMaterial color="#8B4513" flatShading />
+      </mesh>
+      <mesh position={[0, TREE_TRUNK_HEIGHT + TREE_CANOPY_HEIGHT / 2, 0]}>
+        <coneGeometry args={[TREE_CANOPY_RADIUS, TREE_CANOPY_HEIGHT, 6]} />
+        <meshLambertMaterial color="#228B22" flatShading />
+      </mesh>
     </RigidBody>
   )
 }
