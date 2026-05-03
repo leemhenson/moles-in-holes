@@ -9,6 +9,7 @@ import { Terrain } from './Terrain.tsx'
 import { Flag } from './Flag.tsx'
 import { Ball } from './Ball.tsx'
 import { CameraController } from './CameraController.tsx'
+import { Obstacles } from './Obstacles.tsx'
 
 function initSeed(): SeedParams {
   const fromUrl = readSeedFromUrl()
@@ -32,6 +33,7 @@ function Scene({ holeData }: { holeData: HoleData }) {
       <Physics colliders={false}>
         <Terrain holeData={holeData} />
         <Ball tee={holeData.tee} bodyRef={ballRef} />
+        <Obstacles obstacles={holeData.obstacles} />
       </Physics>
       <Flag position={holeData.pin} />
       <CameraController ballRef={ballRef} pinPosition={holeData.pin} />
