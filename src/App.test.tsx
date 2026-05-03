@@ -8,8 +8,8 @@ vi.mock('@react-three/fiber', () => ({
   ),
 }))
 
-vi.mock('@react-three/drei', () => ({
-  OrbitControls: () => null,
+vi.mock('./CameraController.tsx', () => ({
+  CameraController: () => <div data-testid="camera-controller" />,
 }))
 
 vi.mock('@react-three/rapier', () => ({
@@ -80,6 +80,11 @@ describe('App', () => {
   it('renders a ball collider (golf ball)', () => {
     render(<App />)
     expect(screen.getByTestId('ball-collider')).toBeInTheDocument()
+  })
+
+  it('renders CameraController in the scene', () => {
+    render(<App />)
+    expect(screen.getByTestId('camera-controller')).toBeInTheDocument()
   })
 
   it('updates URL when New Hole is clicked', () => {

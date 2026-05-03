@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
+import type { RapierRigidBody } from '@react-three/rapier'
 import { encodeSeed, randomSeedParams, type SeedParams } from './seed.ts'
 import { readSeedFromUrl, writeSeedToUrl } from './url-seed.ts'
 import { generateHole, type HoleData } from './terrain.ts'
 import { Terrain } from './Terrain.tsx'
 import { Flag } from './Flag.tsx'
 import { Ball } from './Ball.tsx'
+import { CameraController } from './CameraController.tsx'
 
 function initSeed(): SeedParams {
   const fromUrl = readSeedFromUrl()
@@ -22,8 +23,7 @@ function generateFromSeed(params: SeedParams): HoleData {
 }
 
 function Scene({ holeData }: { holeData: HoleData }) {
-  const midX = (holeData.tee.x + holeData.pin.x) / 2
-  const midZ = (holeData.tee.z + holeData.pin.z) / 2
+  const ballRef = useRef<RapierRigidBody>(null)
 
   return (
     <>
@@ -31,15 +31,10 @@ function Scene({ holeData }: { holeData: HoleData }) {
       <directionalLight position={[50, 80, 50]} intensity={1.2} />
       <Physics colliders={false}>
         <Terrain holeData={holeData} />
-        <Ball tee={holeData.tee} />
+        <Ball tee={holeData.tee} bodyRef={ballRef} />
       </Physics>
       <Flag position={holeData.pin} />
-      <OrbitControls
-        target={[midX, 0, midZ]}
-        maxPolarAngle={Math.PI / 2.2}
-        minDistance={20}
-        maxDistance={300}
-      />
+      <CameraController ballRef={ballRef} pinPosition={holeData.pin} />
     </>
   )
 }

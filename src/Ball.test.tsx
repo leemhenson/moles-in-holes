@@ -1,7 +1,10 @@
 import { render, screen, cleanup } from '@testing-library/react'
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import type { ReactNode } from 'react'
+import { createRef, type ReactNode, type Ref } from 'react'
 import { Vector3 } from 'three'
+import type { RapierRigidBody } from '@react-three/rapier'
+
+let capturedRigidBodyRef: Ref<unknown> | undefined
 
 vi.mock('@react-three/fiber', () => ({
   Canvas: ({ children }: { children: ReactNode }) => (
@@ -10,16 +13,19 @@ vi.mock('@react-three/fiber', () => ({
 }))
 
 vi.mock('@react-three/rapier', () => ({
-  RigidBody: ({ children, ...props }: { children: ReactNode } & Record<string, unknown>) => (
-    <div
-      data-testid="ball-rigid-body"
-      data-type={props.type}
-      data-ccd={String(props.ccd)}
-      data-position={JSON.stringify(props.position)}
-    >
-      {children}
-    </div>
-  ),
+  RigidBody: ({ children, ref, ...props }: { children: ReactNode; ref?: Ref<unknown> } & Record<string, unknown>) => {
+    capturedRigidBodyRef = ref
+    return (
+      <div
+        data-testid="ball-rigid-body"
+        data-type={props.type}
+        data-ccd={String(props.ccd)}
+        data-position={JSON.stringify(props.position)}
+      >
+        {children}
+      </div>
+    )
+  },
   BallCollider: (props: Record<string, unknown>) => (
     <div data-testid="ball-collider" data-args={JSON.stringify(props.args)} />
   ),
@@ -61,5 +67,12 @@ describe('Ball', () => {
 
   it('exports a positive spawn height', () => {
     expect(BALL_SPAWN_HEIGHT).toBeGreaterThan(0)
+  })
+
+  it('forwards bodyRef to the RigidBody', () => {
+    const ref = createRef<RapierRigidBody>()
+    capturedRigidBodyRef = undefined
+    render(<Ball tee={new Vector3(0, 0, 0)} bodyRef={ref} />)
+    expect(capturedRigidBodyRef).toBe(ref)
   })
 })

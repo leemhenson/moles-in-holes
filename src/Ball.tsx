@@ -1,5 +1,6 @@
+import type { RefObject } from 'react'
 import type { Vector3 } from 'three'
-import { RigidBody, BallCollider } from '@react-three/rapier'
+import { RigidBody, BallCollider, type RapierRigidBody } from '@react-three/rapier'
 
 export const BALL_RADIUS = 0.3
 export const BALL_SPAWN_HEIGHT = 2
@@ -11,11 +12,13 @@ const BALL_ANGULAR_DAMPING = 0.3
 
 interface BallProps {
   tee: Vector3
+  bodyRef?: RefObject<RapierRigidBody | null>
 }
 
-export function Ball({ tee }: BallProps) {
+export function Ball({ tee, bodyRef }: BallProps) {
   return (
     <RigidBody
+      ref={bodyRef}
       type="dynamic"
       position={[tee.x, tee.y + BALL_SPAWN_HEIGHT, tee.z]}
       ccd
