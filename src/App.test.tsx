@@ -12,6 +12,10 @@ vi.mock('./CameraController.tsx', () => ({
   CameraController: () => <div data-testid="camera-controller" />,
 }))
 
+vi.mock('./Mole.tsx', () => ({
+  Mole: () => <div data-testid="mole" />,
+}))
+
 vi.mock('@react-three/rapier', () => ({
   Physics: ({ children }: { children: ReactNode }) => (
     <div data-testid="physics">{children}</div>
@@ -94,6 +98,11 @@ describe('App', () => {
   it('renders CameraController in the scene', () => {
     render(<App />)
     expect(screen.getByTestId('camera-controller')).toBeInTheDocument()
+  })
+
+  it('renders Mole in the scene', () => {
+    render(<App />)
+    expect(screen.getByTestId('mole')).toBeInTheDocument()
   })
 
   it('updates URL when New Hole is clicked', () => {
