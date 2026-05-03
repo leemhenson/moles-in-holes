@@ -20,6 +20,7 @@ vi.mock('@react-three/rapier', () => ({
     <div data-testid="rigid-body">{children}</div>
   ),
   BallCollider: () => <div data-testid="ball-collider" />,
+  CapsuleCollider: () => <div data-testid="capsule-collider" />,
   MeshCollider: ({ children }: { children: ReactNode }) => (
     <div data-testid="mesh-collider">{children}</div>
   ),
@@ -77,9 +78,17 @@ describe('App', () => {
     expect(screen.getByTestId('physics')).toBeInTheDocument()
   })
 
-  it('renders a ball collider (golf ball)', () => {
+  it('renders ball colliders (golf ball + rock obstacles)', () => {
     render(<App />)
-    expect(screen.getByTestId('ball-collider')).toBeInTheDocument()
+    const colliders = screen.getAllByTestId('ball-collider')
+    expect(colliders.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('renders tree obstacles with capsule colliders in the physics scene', () => {
+    render(<App />)
+    const physics = screen.getByTestId('physics')
+    const capsules = physics.querySelectorAll('[data-testid="capsule-collider"]')
+    expect(capsules.length).toBeGreaterThan(0)
   })
 
   it('updates URL when New Hole is clicked', () => {
