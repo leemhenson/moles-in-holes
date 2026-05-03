@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import type { RefObject } from 'react'
+import { useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -22,7 +21,6 @@ interface CameraControllerProps {
 }
 
 const _ballPos = new Vector3()
-const _desiredCamPos = new Vector3()
 const _dirFromPin = new Vector3()
 
 export function CameraController({ ballRef, pinPosition }: CameraControllerProps) {
@@ -53,8 +51,7 @@ export function CameraController({ ballRef, pinPosition }: CameraControllerProps
     }
 
     if (!inFlight && resetTarget.current) {
-      _desiredCamPos.copy(resetTarget.current)
-      controls.object.position.lerp(_desiredCamPos, RESET_LERP_FACTOR)
+      controls.object.position.lerp(resetTarget.current, RESET_LERP_FACTOR)
 
       if (controls.object.position.distanceTo(resetTarget.current) < 0.5) {
         resetTarget.current = null
