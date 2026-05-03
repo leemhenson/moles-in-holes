@@ -81,46 +81,29 @@ export function Mole({ ballRef, pinPosition }: MoleProps) {
         <meshLambertMaterial color={SNOUT_COLOR} flatShading />
       </mesh>
 
-      <mesh
-        data-testid="mole-arm"
-        position={[-(MOLE_BODY_RADIUS + MOLE_ARM_LENGTH / 2), ARM_Y, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-      >
-        <cylinderGeometry args={[MOLE_ARM_RADIUS, MOLE_ARM_RADIUS, MOLE_ARM_LENGTH, 6]} />
-        <meshLambertMaterial color={BODY_COLOR} flatShading />
-      </mesh>
+      {([-1, 1] as const).map((side) => (
+        <group key={side}>
+          <mesh
+            data-testid="mole-arm"
+            position={[side * (MOLE_BODY_RADIUS + MOLE_ARM_LENGTH / 2), ARM_Y, 0]}
+            rotation={[0, 0, -side * (Math.PI / 2)]}
+          >
+            <cylinderGeometry args={[MOLE_ARM_RADIUS, MOLE_ARM_RADIUS, MOLE_ARM_LENGTH, 6]} />
+            <meshLambertMaterial color={BODY_COLOR} flatShading />
+          </mesh>
 
-      {[-0.12, 0, 0.12].map((zOff, i) => (
-        <mesh
-          key={`left-claw-${i}`}
-          data-testid="mole-claw"
-          position={[-(MOLE_BODY_RADIUS + MOLE_ARM_LENGTH + CLAW_LENGTH / 2), ARM_Y, zOff]}
-          rotation={[0, 0, Math.PI / 2]}
-        >
-          <coneGeometry args={[CLAW_RADIUS, CLAW_LENGTH, 4]} />
-          <meshLambertMaterial color={CLAW_COLOR} flatShading />
-        </mesh>
-      ))}
-
-      <mesh
-        data-testid="mole-arm"
-        position={[MOLE_BODY_RADIUS + MOLE_ARM_LENGTH / 2, ARM_Y, 0]}
-        rotation={[0, 0, -Math.PI / 2]}
-      >
-        <cylinderGeometry args={[MOLE_ARM_RADIUS, MOLE_ARM_RADIUS, MOLE_ARM_LENGTH, 6]} />
-        <meshLambertMaterial color={BODY_COLOR} flatShading />
-      </mesh>
-
-      {[-0.12, 0, 0.12].map((zOff, i) => (
-        <mesh
-          key={`right-claw-${i}`}
-          data-testid="mole-claw"
-          position={[MOLE_BODY_RADIUS + MOLE_ARM_LENGTH + CLAW_LENGTH / 2, ARM_Y, zOff]}
-          rotation={[0, 0, -Math.PI / 2]}
-        >
-          <coneGeometry args={[CLAW_RADIUS, CLAW_LENGTH, 4]} />
-          <meshLambertMaterial color={CLAW_COLOR} flatShading />
-        </mesh>
+          {[-0.12, 0, 0.12].map((zOff, i) => (
+            <mesh
+              key={i}
+              data-testid="mole-claw"
+              position={[side * (MOLE_BODY_RADIUS + MOLE_ARM_LENGTH + CLAW_LENGTH / 2), ARM_Y, zOff]}
+              rotation={[0, 0, -side * (Math.PI / 2)]}
+            >
+              <coneGeometry args={[CLAW_RADIUS, CLAW_LENGTH, 4]} />
+              <meshLambertMaterial color={CLAW_COLOR} flatShading />
+            </mesh>
+          ))}
+        </group>
       ))}
 
       <mesh
